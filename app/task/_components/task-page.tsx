@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { DASHBOARD_TABS } from "@/app/dashboard/_components/dashboard-data";
 import { DashboardHeader } from "@/app/dashboard/_components/dashboard-header";
+import { getDashboardTabRoute } from "@/app/dashboard/_components/dashboard-routing";
 
 import { createInitialTaskEntries } from "./task-data";
 import { TaskComposer } from "./task-composer";
@@ -14,6 +16,7 @@ function createTaskId() {
 }
 
 export function TaskPage() {
+  const router = useRouter();
   const [activeTabId, setActiveTabId] = useState("tasks");
   const [taskEntries, setTaskEntries] = useState(createInitialTaskEntries);
   const [newTaskTitle, setNewTaskTitle] = useState("");
@@ -52,12 +55,25 @@ export function TaskPage() {
     setTaskEntries((prev) => prev.filter((task) => task.id !== taskId));
   }
 
+  function handleTabChange(tabId: string) {
+    if (tabId === activeTabId) {
+      return;
+    }
+
+    setActiveTabId(tabId);
+
+    const route = getDashboardTabRoute(tabId);
+    if (route) {
+      router.push(route);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[#f4f6fb] text-slate-900">
       <DashboardHeader
         tabs={DASHBOARD_TABS}
         activeTabId={activeTabId}
-        onTabChange={setActiveTabId}
+        onTabChange={handleTabChange}
       />
 
       <main className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-8">

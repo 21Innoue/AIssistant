@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   createInitialMessages,
@@ -12,6 +13,7 @@ import {
 } from "./dashboard-data";
 import { AssistantChatPanel } from "./assistant-chat-panel";
 import { DashboardHeader } from "./dashboard-header";
+import { getDashboardTabRoute } from "./dashboard-routing";
 import { TodaysTasksCard } from "./todays-tasks-card";
 import { UpcomingDeadlinesCard } from "./upcoming-deadlines-card";
 import type { QuickAction } from "./dashboard-types";
@@ -21,10 +23,24 @@ function createMessageId() {
 }
 
 export function StudyDashboard() {
+  const router = useRouter();
   const [activeTabId, setActiveTabId] = useState("dashboard");
   const [tasks, setTasks] = useState(createInitialTasks);
   const [messages, setMessages] = useState(createInitialMessages);
   const [inputValue, setInputValue] = useState("");
+
+  function handleTabChange(tabId: string) {
+    if (tabId === activeTabId) {
+      return;
+    }
+
+    setActiveTabId(tabId);
+
+    const route = getDashboardTabRoute(tabId);
+    if (route) {
+      router.push(route);
+    }
+  }
 
   function handleToggleTask(taskId: string) {
     setTasks((prev) =>
@@ -71,7 +87,7 @@ export function StudyDashboard() {
       <DashboardHeader
         tabs={DASHBOARD_TABS}
         activeTabId={activeTabId}
-        onTabChange={setActiveTabId}
+        onTabChange={handleTabChange}
       />
 
       <main className="mx-auto grid w-full max-w-[1400px] gap-6 px-4 py-6 sm:px-8 xl:grid-cols-[330px_1fr]">
